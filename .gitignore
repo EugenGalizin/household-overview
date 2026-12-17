@@ -1,0 +1,19 @@
+# personal data - never commit
+*.pdf
+*.hob
+*.hobbackup
+backup*.json
+kontoauszug*
+Kontoauszug*
+
+# secrets
+.env
+.env.*
+
+# tooling
+node_modules/
+.DS_Store
+Thumbs.db
+
+# personal rules, holder names, splits (device-only data)
+local/

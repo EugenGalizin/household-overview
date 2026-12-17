@@ -1,0 +1,17 @@
+{
+  "name": "household-overview",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Haushaltsübersicht: ING Kontoauszüge lokal auswerten (PWA)",
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/"
+  },
+  "license": "UNLICENSED",
+  "dependencies": {
+    "pdfjs-dist": "6.5.438"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.66.0"
+  }
+}
