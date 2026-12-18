@@ -23,9 +23,13 @@ const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 export const RULE_CATEGORIES = new Set([...EXPENSE_CATEGORIES, ...INCOME_CATEGORIES, "Eigenübertrag"]);
 const FLAGS = new Set(["projekt", "durchlauf", "eigen"]);
 
+/** Renamed categories: rules and backups saved under the old name are read under the new one. */
+const RENAMED = { Nebenkosten: "Fix Nebenkosten Haus" };
+const currentName = (c) => (typeof c === "string" && Object.hasOwn(RENAMED, c) ? RENAMED[c] : c);
+
 export function cleanRule(r) {
-  if (!isObj(r) || !isStr(r.category, 60) || !RULE_CATEGORIES.has(r.category)) fail();
-  const out = { category: r.category };
+  if (!isObj(r) || !isStr(r.category, 60) || !RULE_CATEGORIES.has(currentName(r.category))) fail();
+  const out = { category: currentName(r.category) };
   if (r.type != null) {
     if (!isStr(r.type, 60)) fail();
     out.type = r.type;
@@ -50,8 +54,8 @@ function cleanSplit(s) {
   if (!isObj(s) || !isStr(s.date, 10) || !DATE_RE.test(s.date) || !isCents(s.amountCents)) fail();
   if (!isArr(s.parts, 10) || s.parts.length === 0) fail();
   const parts = s.parts.map((p) => {
-    if (!isObj(p) || !isStr(p.category, 60) || !RULE_CATEGORIES.has(p.category) || !isCents(p.amountCents)) fail();
-    const out = { category: p.category, amountCents: p.amountCents };
+    if (!isObj(p) || !isStr(p.category, 60) || !RULE_CATEGORIES.has(currentName(p.category)) || !isCents(p.amountCents)) fail();
+    const out = { category: currentName(p.category), amountCents: p.amountCents };
     if (p.flag != null) {
       if (!FLAGS.has(p.flag)) fail();
       out.flag = p.flag;

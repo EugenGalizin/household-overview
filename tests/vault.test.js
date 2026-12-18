@@ -66,6 +66,16 @@ test("settings: unknown categories, bad flags and unbalanced splits are rejected
   assert.deepEqual(ok.holderNames, ["A B"]);
 });
 
+test("settings: a rule saved under the old category name 'Nebenkosten' is read as 'Fix Nebenkosten Haus'", () => {
+  const s = cleanSettings({
+    rules: [{ category: "Nebenkosten", any: ["x"] }],
+    splits: [{ date: "2027-03-02", amountCents: -100, parts: [{ category: "Nebenkosten", amountCents: -100 }] }],
+  });
+  assert.equal(s.rules[0].category, "Fix Nebenkosten Haus");
+  assert.equal(s.splits[0].parts[0].category, "Fix Nebenkosten Haus");
+});
+
+
 test("mergeVaults keeps the newer import per month and combines settings without duplicates", () => {
   const local = vaultWith({ "2027-03": month([tx({})], { importedAt: "2027-04-01T00:00:00Z" }) }, { holderNames: ["A B"], rules: [{ category: "Kita", any: ["x"] }] });
   const incoming = vaultWith(

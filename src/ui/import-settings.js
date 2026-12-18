@@ -127,7 +127,7 @@ export function renderSettings(ctx) {
   });
 
   const rulesFile = h("input", { type: "file", accept: ".json,application/json", "aria-label": "Regeldatei auswählen" });
-  const doLoadRules = guard(async () => {
+  const readRulesFile = async () => {
     const file = rulesFile.files?.[0];
     if (!file) throw new Error("Bitte eine Regeldatei auswählen.");
     let parsed;
@@ -136,13 +136,28 @@ export function renderSettings(ctx) {
     } catch {
       throw new Error("Die Datei ist keine gültige JSON-Datei.");
     }
-    const incoming = cleanSettings(parsed);
+    return cleanSettings(parsed);
+  };
+  const doLoadRules = guard(async () => {
+    const incoming = await readRulesFile();
     await ctx.mutate((v) => {
       const merged = mergeVaults(v, { version: 1, settings: incoming, months: {} });
       v.settings = merged.settings;
     }, { stay: true });
     rulesFile.value = "";
     say(`Regeln geladen: ${incoming.rules.length} Regeln, ${incoming.splits.length} Aufteilungen, ${incoming.holderNames.length} Namen.`);
+  });
+  // Merging keeps old rules in front, so changed rules never win. Replacing swaps rules and splits for the file's.
+  const doReplaceRules = guard(async () => {
+    const incoming = await readRulesFile();
+    if (!window.confirm("Alle vorhandenen Regeln und Aufteilungen durch die Datei ersetzen? Eigene Regeln, die nicht in der Datei stehen, gehen verloren.")) return;
+    await ctx.mutate((v) => {
+      v.settings.rules = incoming.rules;
+      v.settings.splits = incoming.splits;
+      for (const n of incoming.holderNames) if (!v.settings.holderNames.includes(n)) v.settings.holderNames.push(n);
+    }, { stay: true });
+    rulesFile.value = "";
+    say(`Regeln ersetzt: ${incoming.rules.length} Regeln, ${incoming.splits.length} Aufteilungen.`);
   });
 
   const ruleRows = ctx.vault.settings.rules.map((r, i) => [
@@ -181,7 +196,7 @@ export function renderSettings(ctx) {
       h("h2", { class: "spaced" }, "Regeldatei laden"),
       h("div", { class: "foot" }, "Optional: eine JSON-Datei mit Namen, Regeln und Aufteilungen. Sie wird nur auf diesem Gerät gelesen und mit den vorhandenen Regeln zusammengeführt."),
       h("div", { class: "field" }, rulesFile),
-      h("button", { class: "btn secondary", type: "button", onclick: doLoadRules }, "Regeln laden"),
+      h("div", { class: "inline" }, h("button", { class: "btn secondary", type: "button", onclick: doLoadRules }, "Regeln laden"), h("button", { class: "btn secondary", type: "button", onclick: doReplaceRules }, "Regeln ersetzen")),
     ),
     card(
       "Sperren und Löschen",

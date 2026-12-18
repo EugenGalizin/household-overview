@@ -9,7 +9,7 @@
 export const EXPENSE_CATEGORIES = [
   "Kredite", "Wohnen", "Online-Shopping, Mode", "Lebensmittel", "Drogerie, Apotheke",
   "Sparen, Vorsorge", "Mobilität", "Restaurants, Snacks", "Haushalt, Garten",
-  "Abos, Telefon", "Bargeld", "Freizeit", "Nebenkosten", "Kita", "Reisen",
+  "Abos, Telefon", "Bargeld", "Freizeit", "Fix Nebenkosten Haus", "Kita", "Kindergarten/Kinder", "Reisen",
   "Versicherungen", "Bankgebühren", "Sonstiges",
 ];
 
@@ -37,7 +37,7 @@ export const SEED_RULES = [
   { category: "Kita", any: ["kindertagesst", "essensgeld"] },
   { category: "Sparen, Vorsorge", any: ["wuestenrot", "bausparkasse"] },
   { category: "Versicherungen", any: ["huk-coburg", "cosmosdirekt", "versicherung", "kfz-steuer"] },
-  { category: "Nebenkosten", any: ["e.on", "landratsamt", "rundfunk", "wasserversorgung", "stadtwerke", "abschlagstrom"] },
+  { category: "Fix Nebenkosten Haus", any: ["e.on", "landratsamt", "rundfunk", "wasserversorgung", "stadtwerke", "abschlagstrom"] },
   { category: "Reisen", any: ["condor", "dertour", "derpart", "airline", "lufthansa", "booking.com"] },
   { category: "Bargeld", any: ["bargeldauszahlungvisa"] },
 
