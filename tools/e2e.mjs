@@ -60,6 +60,14 @@ step("Monatsübersicht");
 console.log("   ", await text(".sub"));
 for (const k of await page.locator(".kpi").all()) console.log("   ", (await k.innerText()).replace(/\s+/g, " "));
 console.log("    unklare Buchungen sichtbar:", await page.getByText("Unklare Buchungen").count());
+{
+  const cats = page.locator("details.cat");
+  const n = await cats.count();
+  await cats.first().locator("summary").click();
+  const rows = await cats.first().locator("tr").count();
+  console.log(`    Kategorien aufklappbar: ${n} | Buchungen in der ersten: ${rows - 1}`);
+}
+
 await page.screenshot({ path: join(root, "local", "shot-monat.png"), fullPage: true });
 
 step("Trend");

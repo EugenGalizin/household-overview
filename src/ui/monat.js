@@ -12,9 +12,41 @@ function sorted(byCategory, wantIncome) {
     .sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]));
 }
 
-function categoryCard(title, entries, total, tone) {
+/** Regular (unflagged) bookings per category, largest first. Amounts have the same sign as the category total. */
+function bookingsByCategory(transactions, kind) {
+  const out = {};
+  for (const t of transactions) {
+    for (const p of t.categorization.parts) {
+      if (p.flag || p.kind !== kind) continue;
+      (out[p.category] ??= []).push({ t, cents: kind === "income" ? p.amountCents : -p.amountCents });
+    }
+  }
+  for (const list of Object.values(out)) list.sort((a, b) => Math.abs(b.cents) - Math.abs(a.cents));
+  return out;
+}
+
+/** One expandable row per category: the bar row is the summary, the bookings are the body. */
+function categoryCard(title, entries, total, tone, bookings) {
   const max = entries.length ? Math.abs(entries[0][1]) : 0;
-  return card(title, entries.map(([name, cents]) => barRow(name, cents, max, { tone, pct: tone === "g" ? null : pct(cents, total) })));
+  return card(
+    title,
+    entries.map(([name, cents]) =>
+      h(
+        "details",
+        { class: "cat" },
+        h("summary", {}, barRow(name, cents, max, { tone, pct: tone === "g" ? null : pct(cents, total) })),
+        h(
+          "div",
+          { class: "scroll" },
+          table(
+            ["Datum", "Gegenpartei", "Betrag"],
+            (bookings[name] ?? []).map(({ t, cents: c }) => [fmtDate(t.bookingDate), t.counterparty, fmtNum(c)]),
+            2,
+          ),
+        ),
+      ),
+    ),
+  );
 }
 
 export function renderMonth(a, ctx) {
@@ -26,7 +58,7 @@ export function renderMonth(a, ctx) {
   const kpis = h(
     "div",
     { class: "grid kpis" },
-    kpi("Nettoveränderung", s.netCents, "inkl. Einmaleffekte und Eigenüberträge", { signed: true }),
+    kpi("Kontostand", a.closingCents, `Ende ${monthLabel(a.month)}`),
     kpi("Regelmäßige Einnahmen", s.regularIncomeCents, "ohne Eigenüberträge und Projekte"),
     kpi("Regelmäßige Ausgaben", s.regularExpensesCents, "ohne Projekte"),
     kpi("Regelmäßiger Saldo", s.regularBalanceCents, "Einnahmen minus Ausgaben", { signed: true }),
@@ -90,8 +122,8 @@ export function renderMonth(a, ctx) {
     h(
       "div",
       { class: "grid two" },
-      categoryCard(`Regelmäßige Ausgaben nach Kategorie (${fmtEur(s.regularExpensesCents)})`, expenses, s.regularExpensesCents, ""),
-      h("div", {}, categoryCard(`Regelmäßige Einnahmen (${fmtEur(s.regularIncomeCents)})`, income, s.regularIncomeCents, "g"), projectCard),
+      categoryCard(`Regelmäßige Ausgaben nach Kategorie (${fmtEur(s.regularExpensesCents)})`, expenses, s.regularExpensesCents, "", bookingsByCategory(a.transactions, "expense")),
+      h("div", {}, categoryCard(`Regelmäßige Einnahmen (${fmtEur(s.regularIncomeCents)})`, income, s.regularIncomeCents, "g", bookingsByCategory(a.transactions, "income")), projectCard),
     ),
     all,
     h(
